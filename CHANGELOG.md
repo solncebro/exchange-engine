@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.28.1] - 2026-12-01 — Ключ потока заявок не попадает в журнал
+
+### Исправлено
+
+- **Сообщение о подключении потока пользовательских данных Binance Futures больше не содержит ключ потока (`listenKey`).** Раньше при каждом подключении и переподключении в журнал приложения писалась строка `BinanceUserDataStream connected with listenKey: <ключ>`; ключ — это сеансовый ключ закрытого потока заявок и счёта боевого аккаунта, поэтому он попадал в файлы журнала потребителей. Теперь текст сообщения — `BinanceUserDataStream connected`. Программный интерфейс не меняется; потребитель, разбиравший эту строку, не должен полагаться на ключ в ней. Доказательство: `src/ws/BinanceUserDataStream.ts:56`, `test/ws/BinanceUserDataStream.test.ts:69`, `test/ws/BinanceUserDataStream.test.ts:74`.
+
 ## [0.28.0] - 2026-11-17 — Тикер одного символа и быстрый путь разбора JSON
 
 ### Добавлено

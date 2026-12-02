@@ -53,7 +53,7 @@ class BinanceUserDataStream {
       onReconnectSuccess: () => this.onConnectionRestored?.(),
     });
 
-    this.logger.info(`BinanceUserDataStream connected with listenKey: ${this.listenKey}`);
+    this.logger.info('BinanceUserDataStream connected');
   }
 
   close(): void {

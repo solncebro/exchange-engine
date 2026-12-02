@@ -66,12 +66,13 @@ describe('BinanceUserDataStream', () => {
       expect(ReliableWebSocket).toHaveBeenCalledTimes(1);
     });
 
-    it('logs connection with listenKey', () => {
+    it('logs connection without the listenKey', () => {
       const { stream } = createStream();
 
       stream.connect();
 
-      expect(mockLogger.info).toHaveBeenCalledWith(expect.stringContaining('testListenKey123'));
+      expect(mockLogger.info).toHaveBeenCalledWith('BinanceUserDataStream connected');
+      expect(mockLogger.info).not.toHaveBeenCalledWith(expect.stringContaining('testListenKey123'));
     });
   });
 
