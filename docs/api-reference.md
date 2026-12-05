@@ -27,15 +27,23 @@ await exchange.close();
 ```typescript
 class Exchange {
   readonly name: ExchangeNameEnum;
-  readonly futures: ExchangeClient;
-  readonly spot: ExchangeClient;
+  readonly marketType: MarketTypeEnum | undefined; // из ExchangeConfig.marketType
+  get futures(): ExchangeClient;
+  get spot(): ExchangeClient;
   readonly subAccount: SubAccountClient;
 
   constructor(name: ExchangeNameEnum, args: ExchangeArgs);
+  hasMarket(marketType: MarketTypeEnum): boolean;
   getWebSocketConnectionInfoList(): WebSocketConnectionInfo[];
   close(): Promise<void>;
 }
 ```
+
+`ExchangeConfig.marketType` объявляет единственный рынок экземпляра: создаётся только клиент этого
+рынка, а геттер другого бросает ошибку. Без поля создаются оба клиента — этот совмещённый вид
+устарел и будет убран в следующем крупном выпуске. `hasMarket(marketType)` истинно, когда рынок
+обслуживается экземпляром (или `marketType` не задан). `getWebSocketConnectionInfoList()` и
+`close()` работают только по созданным клиентам.
 
 При `ExchangeNameEnum.Binance` создает `BinanceFutures` + `BinanceSpot`.
 При `ExchangeNameEnum.Bybit` создает `BybitLinear` + `BybitSpot`.
@@ -2114,7 +2122,7 @@ close(): Promise<void>
 Закрывает все WebSocket-соединения (public stream, trade stream, user data stream).
 
 ```typescript
-await exchange.close(); // закрывает и futures, и spot
+await exchange.close(); // закрывает созданные клиенты: оба рынка или единственный объявленный (marketType)
 ```
 
 ---
@@ -2829,6 +2837,7 @@ interface ExchangeConfig {
   secret: string;
   recvWindow?: number;
   isDemoMode?: boolean;
+  marketType?: MarketTypeEnum; // единственный рынок экземпляра; без поля — оба (устарело)
   httpsAgent?: unknown;
 }
 ```

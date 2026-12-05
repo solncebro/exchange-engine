@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.29.0] - 2026-12-05 — Экземпляр `Exchange` под один рынок
+
+### Добавлено
+
+- **Необязательное поле `ExchangeConfig.marketType`: экземпляр `Exchange` под один рынок.** С `marketType: MarketTypeEnum.Futures` создаётся только клиент фьючерсов, со `MarketTypeEnum.Spot` — только спотовый; второй клиент (а с ним его HTTP-клиенты и потоки) не создаётся вовсе. Обращение к `exchange.futures` или `exchange.spot` другого рынка бросает понятную ошибку (`The spot market is not available: this Exchange instance is created for the futures market only (config.marketType)`). Без поля поведение прежнее — создаются оба рынка. Доказательство: `src/types/common.ts:98`, `src/exchanges/Exchange.ts`, `test/exchanges/ExchangeMarketType.test.ts`.
+- **Свойство `Exchange.marketType` и метод `Exchange.hasMarket(marketType)`.** Свойство отдаёт объявленный рынок (`undefined` — совмещённый вид), метод отвечает, обслуживает ли экземпляр этот рынок. `exchange.futures` и `exchange.spot` теперь геттеры с тем же типом `ExchangeClient`. Доказательство: `src/exchanges/Exchange.ts`.
+- **`getWebSocketConnectionInfoList()` и `close()` работают только по созданным частям** — у экземпляра одного рынка не обращаются к отсутствующему клиенту. Доказательство: `src/exchanges/Exchange.ts`.
+
+### Устарело
+
+- **Создание экземпляра без `marketType` (фьючерсы и спот вместе) устарело** и будет убрано в следующем крупном выпуске. Потребителю нужно задавать `ExchangeConfig.marketType`; обратная совместимость в этом выпуске полная.
+
 ## [0.28.1] - 2026-12-01 — Ключ потока заявок не попадает в журнал
 
 ### Исправлено

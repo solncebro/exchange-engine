@@ -95,6 +95,11 @@ export interface ExchangeConfig {
   passphrase?: string;
   recvWindow?: number;
   isDemoMode?: boolean;
+  /**
+   * Declares the single market this instance serves; when omitted, both markets are created in one
+   * instance — this combined form is deprecated and will be removed in the next major release.
+   */
+  marketType?: MarketTypeEnum;
   httpsAgent?: unknown;
   publicStreamConnectionPacking?: PublicStreamConnectionPacking;
   lazyOrderbookParse?: boolean;

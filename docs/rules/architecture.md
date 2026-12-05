@@ -107,15 +107,17 @@ Exchange (фабрика)
 
 ## Фабрика Exchange
 
-`Exchange` — точка входа. Создаёт пару futures + spot:
+`Exchange` — точка входа. С `config.marketType` создаёт клиент одного рынка; без него — пару futures + spot (совмещённый вид устарел, будет убран в следующем крупном выпуске):
 
 ```typescript
 const exchange = new Exchange(ExchangeNameEnum.Binance, { config, logger });
-exchange.futures  // → BinanceFutures (ExchangeClient)
-exchange.spot     // → BinanceSpot (ExchangeClient)
+exchange.futures  // → BinanceFutures (ExchangeClient); геттер, бросает, если рынок не создан
+exchange.spot     // → BinanceSpot (ExchangeClient); геттер, бросает, если рынок не создан
+exchange.marketType // → объявленный рынок или undefined (оба)
+exchange.hasMarket(MarketTypeEnum.Spot)  // → обслуживает ли экземпляр рынок
 exchange.subAccount // → BinanceSubAccount (SubAccountClient): подсчёты главного счёта
-exchange.getWebSocketConnectionInfoList()  // → все WS-соединения (futures + spot)
-exchange.close()  // → закрывает оба
+exchange.getWebSocketConnectionInfoList()  // → WS-соединения созданных клиентов
+exchange.close()  // → закрывает созданные клиенты
 ```
 
 При `ExchangeNameEnum.Bybit` создаёт `BybitLinear` + `BybitSpot`.

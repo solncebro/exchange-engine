@@ -4,7 +4,14 @@ Universal TypeScript client library for cryptocurrency trading on Binance, Bybit
 
 ## Latest Release
 
-Текущая версия: `0.28.0`
+Текущая версия: `0.29.0`
+
+- **Экземпляр `Exchange` под один рынок:** необязательное `ExchangeConfig.marketType` — создаётся только клиент этого рынка, обращение к другому бросает понятную ошибку; свойство `Exchange.marketType`, метод `Exchange.hasMarket()`.
+- **Устарело:** экземпляр без `marketType` (фьючерсы и спот вместе) будет убран в следующем крупном выпуске.
+
+Подробности и доказательства — в `CHANGELOG.md`, раздел `[0.29.0]`.
+
+Предыдущий выпуск: `0.28.0`:
 
 - **Тикер одного символа:** `fetchTicker(symbol)` для фьючерсов Binance и Bybit Linear возвращает тот же `Ticker`, что элемент `fetchTickers()`, но запросом по одному символу.
 - **ЛОМАЮЩЕЕ ИЗМЕНЕНИЕ — отмена заявки:** `cancelOrder(symbol, orderId)` возвращает `CancelOrderResult` (`orderId`, `isCancelled`, `filledAmount`), а не `Order`.
@@ -158,6 +165,10 @@ const exchange = new Exchange('binance' | 'bybit' | 'okx', {
 // Access exchange clients
 exchange.futures   // BinanceFutures | BybitLinear | OkxSwap
 exchange.spot      // BinanceSpot | BybitSpot | OkxSpot
+// Declare one market: config.marketType = MarketTypeEnum.Futures | Spot — only that client is
+// created; the other getter throws. Omitting it creates both (deprecated, removed in the next major).
+exchange.marketType        // MarketTypeEnum | undefined
+exchange.hasMarket(MarketTypeEnum.Futures)
 
 // Sub-accounts of the master account (Binance, Bybit; OKX and demo mode refuse)
 exchange.subAccount.fetchSubAccountList();
