@@ -1,3 +1,4 @@
+import type { NotifyHandler } from '@solncebro/websocket-engine';
 import type { StepRounding } from '../precision/precision';
 import type {
   ExchangeConfig,
@@ -61,7 +62,7 @@ export interface AddIsolatedPositionMarginArgs {
 export interface ExchangeArgs {
   config: ExchangeConfig;
   logger: ExchangeLogger;
-  onNotify?: (message: string) => void | Promise<void>;
+  onNotify?: NotifyHandler;
 }
 
 export interface CreateOrderWebSocketArgs {

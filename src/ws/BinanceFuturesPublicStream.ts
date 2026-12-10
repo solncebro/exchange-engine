@@ -1,3 +1,4 @@
+import type { ConnectionNotice, NotifyHandler } from '@solncebro/websocket-engine';
 import { ReliableWebSocket, WebSocketStatus } from '@solncebro/websocket-engine';
 
 import type { ExchangeLogger, KlineInterval, MarkPriceHandler, OrderBookHandler, PublicTradeHandler, TickerBySymbol, TradeSymbolBySymbol, WebSocketConnectionInfo } from '../types/common';
@@ -116,7 +117,7 @@ class BinanceFuturesPublicStream {
   private readonly orderbookWebSocketUrl: string;
   private readonly logger: ExchangeLogger;
   private readonly label: string;
-  private readonly onNotify?: (message: string) => void | Promise<void>;
+  private readonly onNotify?: NotifyHandler;
   private readonly pauseBetweenConnectionsMs: number;
   private readonly staleThresholdMs: number;
   private readonly staleCheckIntervalMs: number;
@@ -770,6 +771,8 @@ class BinanceFuturesPublicStream {
             connection.resolveReady = undefined;
           }
         }
+
+        this.notifyRecreatedConnectionOpen(connection);
       },
       onClose: (closeContext) => this.handleConnectionClose(connectionIndex, closeContext.closeCode),
       onNotify: this.onNotify,
@@ -944,15 +947,14 @@ class BinanceFuturesPublicStream {
     );
 
     const notifyMessage = `[${connection.label}] WARN: recreating connection — reason: ${reason}, prev messages: ${previousMessageCount}, recreate #${recreateNumber}, streams: ${streamCount}${symbolSuffix}`;
-    const notifyResult = this.onNotify?.(notifyMessage);
+    const outageStartedAt = connection.recreateStartedAt ?? nowTimestamp;
 
-    if (notifyResult instanceof Promise) {
-      notifyResult.catch((error) => {
-        this.logger.warn(
-          `BinanceFuturesPublicStream: onNotify failed: ${error instanceof Error ? error.message : String(error)}`,
-        );
-      });
-    }
+    this.notifySafely(notifyMessage, {
+      kind: 'lost',
+      label: connection.label,
+      reason: `recreating connection: ${reason}`,
+      outageStartedAt,
+    });
 
     try {
       connection.webSocket.close();
@@ -985,11 +987,41 @@ class BinanceFuturesPublicStream {
       lastMessageTimestamp: nowTimestamp,
       recreateCount: recreateNumber,
       lastRecreateTimestamp: nowTimestamp,
+      recreateStartedAt: outageStartedAt,
       readyPromise,
       resolveReady,
       commandQueue: this.buildCommandQueue(connectionIndex, connection.label),
       openSend: undefined,
     };
+  }
+
+  private notifySafely(message: string, notice: ConnectionNotice): void {
+    const notifyResult = this.onNotify?.(message, notice);
+
+    if (notifyResult instanceof Promise) {
+      notifyResult.catch((error) => {
+        this.logger.warn(
+          `BinanceFuturesPublicStream: onNotify failed: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      });
+    }
+  }
+
+  private notifyRecreatedConnectionOpen(connection: FuturesConnection): void {
+    const outageStartedAt = connection.recreateStartedAt;
+
+    if (outageStartedAt === undefined) {
+      return;
+    }
+
+    connection.recreateStartedAt = undefined;
+
+    const downtimeMs = Date.now() - outageStartedAt;
+
+    this.notifySafely(
+      `[${connection.label}] Recreated connection is open after ${(downtimeMs / 1000).toFixed(1)} s`,
+      { kind: 'restored', label: connection.label, outageStartedAt, downtimeMs },
+    );
   }
 
   private forgetPendingResubscribes(connection: FuturesConnection): void {

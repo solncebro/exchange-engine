@@ -4,12 +4,13 @@ Universal TypeScript client library for cryptocurrency trading on Binance, Bybit
 
 ## Latest Release
 
-Текущая версия: `0.29.0`
+Текущая версия: `0.30.0`
 
-- **Экземпляр `Exchange` под один рынок:** необязательное `ExchangeConfig.marketType` — создаётся только клиент этого рынка, обращение к другому бросает понятную ошибку; свойство `Exchange.marketType`, метод `Exchange.hasMarket()`.
+- **Сообщения о соединении с видом (поведение `onNotify` изменилось):** `onNotify` получает вторым аргументом `ConnectionNotice` (`lost` / `restored` / `gaveUp`) и теперь вызывается ещё и при восстановлении соединения; требуется `@solncebro/websocket-engine` 0.7.0. Потребитель, считающий любой вызов проблемой, проверяет `notice?.kind`.
+- **Прежний выпуск 0.29.0, экземпляр `Exchange` под один рынок:** необязательное `ExchangeConfig.marketType` — создаётся только клиент этого рынка, обращение к другому бросает понятную ошибку; свойство `Exchange.marketType`, метод `Exchange.hasMarket()`.
 - **Устарело:** экземпляр без `marketType` (фьючерсы и спот вместе) будет убран в следующем крупном выпуске.
 
-Подробности и доказательства — в `CHANGELOG.md`, раздел `[0.29.0]`.
+Подробности и доказательства — в `CHANGELOG.md`, раздел `[0.30.0]`.
 
 Предыдущий выпуск: `0.28.0`:
 
@@ -159,7 +160,7 @@ await exchange.close();
 const exchange = new Exchange('binance' | 'bybit' | 'okx', {
   config: { apiKey: string; secret: string; passphrase?: string; recvWindow?: number };
   logger: ExchangeLogger;
-  onNotify?: (message: string) => void | Promise<void>;
+  onNotify?: NotifyHandler; // (message: string, notice?: ConnectionNotice) => void | Promise<void>
 });
 
 // Access exchange clients
@@ -180,6 +181,8 @@ exchange.subAccount.transferSubAccountAsset({
 // Cleanup
 await exchange.close();
 ```
+
+`onNotify` receives the human-readable message and, as a second argument, a structured `ConnectionNotice` (`kind`: `"lost"` | `"restored"` | `"gaveUp"`, plus `label`, `reason`, `closeCode`, `outageStartedAt`, `downtimeMs`, `attemptCount`). A `"restored"` notice is sent when a dropped WebSocket reconnects, and when a connection recreated by the Binance futures public stream is open again (`Recreated connection is open after N s`); the `label` of a `"lost"` notice and its `"restored"` counterpart are identical. `ConnectionNotice`, `ConnectionNoticeKind` and `NotifyHandler` are exported from the package.
 
 ### ExchangeClient Interface
 

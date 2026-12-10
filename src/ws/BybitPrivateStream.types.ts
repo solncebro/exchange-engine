@@ -1,3 +1,4 @@
+import type { NotifyHandler } from '@solncebro/websocket-engine';
 import type { ExchangeLogger } from '../types/common';
 import type { BybitBaseWebSocketMessage } from './bybitWebSocketUtils.types';
 
@@ -11,7 +12,7 @@ export interface BybitPrivateStreamArgs {
   apiKey: string;
   secret: string;
   logger: ExchangeLogger;
-  onNotify?: (message: string) => void | Promise<void>;
+  onNotify?: NotifyHandler;
   onMessage: (event: Record<string, unknown>) => void;
   topicList?: string[];
   onConnectionLost?: () => void;

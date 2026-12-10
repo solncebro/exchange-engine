@@ -1,5 +1,5 @@
 import { ReliableWebSocket, WebSocketStatus } from '@solncebro/websocket-engine';
-import type { WebSocketOpenContext } from '@solncebro/websocket-engine';
+import type { NotifyHandler, WebSocketOpenContext } from '@solncebro/websocket-engine';
 
 import { OKX_SERVICE_UPGRADE_NOTICE_CODE } from '../constants/okx';
 import type { ExchangeLogger, WebSocketConnectionInfo } from '../types/common';
@@ -41,7 +41,7 @@ class OkxPrivateStream {
   private readonly apiKey: string;
   private readonly secret: string;
   private readonly passphrase: string;
-  private readonly onNotify?: (message: string) => void | Promise<void>;
+  private readonly onNotify?: NotifyHandler;
   private readonly onMessageHandler: (message: OkxWebSocketMessage) => void;
   private readonly subscriptionArgList: OkxSubscriptionArg[];
   private readonly refusedSubscriptionLabelSet: Set<string> = new Set();

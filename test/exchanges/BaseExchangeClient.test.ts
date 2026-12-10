@@ -8,7 +8,17 @@ describe('BaseExchangeClient', () => {
 
       handler('Connection closed (code 1006), consecutive failures: 1');
 
-      expect(onNotify).toHaveBeenCalledWith('Connection closed (code 1006), consecutive failures: 1');
+      expect(onNotify).toHaveBeenCalledWith('Connection closed (code 1006), consecutive failures: 1', undefined);
+    });
+
+    it('forwards the notice as the second argument', () => {
+      const onNotify = jest.fn();
+      const handler = (BaseExchangeClient as any).createNotifyHandler(onNotify);
+      const notice = { kind: 'lost', label: 'TestStream', reason: 'Connection closed (code 1006)' };
+
+      handler('[TestStream] WARN: lost', notice);
+
+      expect(onNotify).toHaveBeenCalledWith('[TestStream] WARN: lost', notice);
     });
 
     it('does not call process.exit for non-critical messages', () => {
@@ -29,6 +39,7 @@ describe('BaseExchangeClient', () => {
 
       expect(onNotify).toHaveBeenCalledWith(
         '[TestStream] CRITICAL: max retries (15) exceeded after 16 consecutive failures',
+        undefined,
       );
     });
 

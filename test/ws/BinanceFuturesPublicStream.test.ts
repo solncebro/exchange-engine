@@ -802,6 +802,51 @@ describe('BinanceFuturesPublicStream', () => {
       }
     });
 
+    it('sends a lost notice on recreate and a restored notice with the same label once the new socket opens', async () => {
+      jest.useFakeTimers({ doNotFake: ['queueMicrotask'] });
+
+      try {
+        const onNotify = jest.fn();
+        const stream = trackStream(
+          new BinanceFuturesPublicStream({
+            webSocketUrl: url,
+            logger: mockLogger,
+            onNotify,
+            label: 'test',
+            pauseBetweenConnectionsMs: 0,
+          }),
+        );
+        stream.subscribeKlines('BTCUSDT', '1m', jest.fn());
+
+        await flushAsync();
+        await jest.advanceTimersByTimeAsync(1000);
+
+        onNotify.mockClear();
+        mockWebSocket.getStatus.mockReturnValue(WebSocketStatus.DISCONNECTED);
+
+        stream.resubscribeStream('BTCUSDT', '1m');
+
+        await jest.advanceTimersByTimeAsync(BINANCE_WS_RESUBSCRIBE_COALESCE_WINDOW_MS + 100);
+        await flushAsync();
+
+        const noticeList = onNotify.mock.calls
+          .map(([, notice]) => notice)
+          .filter((notice) => notice !== undefined);
+
+        expect(noticeList).toHaveLength(2);
+        expect(noticeList[0].kind).toBe('lost');
+        expect(noticeList[0].reason).toMatch(/^recreating connection: /);
+        expect(typeof noticeList[0].outageStartedAt).toBe('number');
+        expect(noticeList[1].kind).toBe('restored');
+        expect(noticeList[1].label).toBe(noticeList[0].label);
+        expect(noticeList[1].outageStartedAt).toBe(noticeList[0].outageStartedAt);
+        expect(typeof noticeList[1].downtimeMs).toBe('number');
+        expect(onNotify.mock.calls[1][0]).toMatch(/Recreated connection is open after \d+\.\d s$/);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
     it('awaitConnectionsReady() flushes pending coalesced resubscribes before resolving', async () => {
       jest.useFakeTimers({ doNotFake: ['queueMicrotask'] });
 

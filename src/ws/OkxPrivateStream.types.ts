@@ -1,3 +1,4 @@
+import type { NotifyHandler } from '@solncebro/websocket-engine';
 import type { ExchangeLogger } from '../types/common';
 import type { OkxSubscriptionArg, OkxWebSocketMessage } from './okxWebSocketUtils.types';
 
@@ -8,7 +9,7 @@ export interface OkxPrivateStreamArgs {
   secret: string;
   passphrase: string;
   logger: ExchangeLogger;
-  onNotify?: (message: string) => void | Promise<void>;
+  onNotify?: NotifyHandler;
   onMessage: (message: OkxWebSocketMessage) => void;
   subscriptionArgList: OkxSubscriptionArg[];
   onConnectionLost?: () => void;

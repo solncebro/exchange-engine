@@ -1,4 +1,4 @@
-import type { ReliableWebSocket } from '@solncebro/websocket-engine';
+import type { NotifyHandler, ReliableWebSocket } from '@solncebro/websocket-engine';
 
 import type { ExchangeLogger, PublicStreamConnectionPacking } from '../types/common';
 import type { OkxSymbolMap } from '../exchanges/okxSymbol';
@@ -11,7 +11,7 @@ export interface OkxPublicStreamArgs {
   businessUrl: string;
   label: string;
   logger: ExchangeLogger;
-  onNotify?: (message: string) => void | Promise<void>;
+  onNotify?: NotifyHandler;
   isSwap: boolean;
   symbolMap: OkxSymbolMap;
   contractValueBySymbol: Map<string, string>;

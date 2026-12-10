@@ -1,4 +1,4 @@
-import type { ReliableWebSocket } from '@solncebro/websocket-engine';
+import type { NotifyHandler, ReliableWebSocket } from '@solncebro/websocket-engine';
 
 import type { BybitPublicTopicType, ExchangeLogger, PublicStreamConnectionPacking, RawOrderbookFrame } from '../types/common';
 import type { BybitBaseWebSocketMessage } from './bybitWebSocketUtils.types';
@@ -6,7 +6,7 @@ import type { BybitBaseWebSocketMessage } from './bybitWebSocketUtils.types';
 export interface BybitPublicStreamArgs {
   url: string;
   logger: ExchangeLogger;
-  onNotify?: (message: string) => void | Promise<void>;
+  onNotify?: NotifyHandler;
   label: string;
   connectionPacking?: PublicStreamConnectionPacking;
   lazyOrderbookParse?: boolean;

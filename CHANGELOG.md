@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.30.0] - 2026-12-10 — Сообщения о соединении с видом
+
+### ЛОМАЮЩЕЕ ИЗМЕНЕНИЕ (поведение)
+
+- **`onNotify` получает новые вызовы.** Это восстановление после переподключения (`Reconnected after …`, приходит из `@solncebro/websocket-engine` 0.7.0) и открытие пересозданного соединения публичного фьючерсного потока Binance (`[<label>] Recreated connection is open after <N.N> s`). Потребитель, считающий любой вызов `onNotify` проблемой, должен проверять `notice?.kind` (`"lost"` и `"gaveUp"` — проблема, `"restored"` — восстановление). Сигнатура обработчика изменилась обратно совместимо: второй аргумент необязателен. Доказательство: `src/ws/BinanceFuturesPublicStream.ts`, `test/ws/BinanceFuturesPublicStream.test.ts`.
+
+### Добавлено
+
+- **Тип обработчика `NotifyHandler`** (сообщение и необязательный второй аргумент `ConnectionNotice`) во всех объявлениях `onNotify`: `ExchangeArgs` (`src/types/exchange.ts`), `BaseExchangeClient` (`src/exchanges/BaseExchangeClient.ts`), все потоки в `src/ws/*Stream.ts` и их `*.types.ts`. `createNotifyHandler` передаёт оба аргумента. Типы `ConnectionNotice`, `ConnectionNoticeKind` и `NotifyHandler` экспортируются из `src/index.ts`. Доказательство: `src/index.ts`, `test/exchanges/BaseExchangeClient.test.ts`.
+- **`BinanceFuturesPublicStream`: пересоздание соединения сообщает вид `lost`** (причина `recreating connection: <причина>`), а когда пересозданное соединение открылось — вид `restored` с тем же `label` и длительностью простоя (`downtimeMs`, `outageStartedAt`). Доказательство: `src/ws/BinanceFuturesPublicStream.ts`, `src/ws/BinanceFuturesPublicStream.types.ts` (поле `recreateStartedAt`), `test/ws/BinanceFuturesPublicStream.test.ts`.
+
+### Зависимости
+
+- `@solncebro/websocket-engine`: нижняя граница поднята с 0.6.1 до 0.7.0 (`peerDependencies` и `devDependencies`: `>=0.7.0 <1.0.0`) — общедоступные типы теперь ссылаются на `NotifyHandler` и `ConnectionNotice` из библиотеки 0.7.0. Выпускать после `@solncebro/websocket-engine` 0.7.0.
+
 ## [0.29.0] - 2026-12-05 — Экземпляр `Exchange` под один рынок
 
 ### Добавлено

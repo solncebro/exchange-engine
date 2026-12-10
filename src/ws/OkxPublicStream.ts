@@ -1,5 +1,5 @@
 import { ReliableWebSocket, WebSocketStatus } from '@solncebro/websocket-engine';
-import type { RawData, WebSocketCloseContext } from '@solncebro/websocket-engine';
+import type { NotifyHandler, RawData, WebSocketCloseContext } from '@solncebro/websocket-engine';
 
 import type { ExchangeLogger, KlineInterval, MarkPriceHandler, MarkPriceUpdate, OrderBookHandler, OrderBookUpdateType, PublicTradeHandler, RawOrderbookFrame, RawOrderbookHandler, TickerBySymbol, WebSocketConnectionInfo } from '../types/common';
 import type { KlineHandler, ResubscribeKlinesArgs } from '../types/exchange';
@@ -113,7 +113,7 @@ class OkxPublicStream implements PublicStreamLike {
   private readonly businessUrl: string;
   private readonly logger: ExchangeLogger;
   private readonly label: string;
-  private readonly onNotify?: (message: string) => void | Promise<void>;
+  private readonly onNotify?: NotifyHandler;
   private readonly isSwap: boolean;
   private readonly symbolMap: OkxSymbolMap;
   private readonly contractValueBySymbol: Map<string, string>;

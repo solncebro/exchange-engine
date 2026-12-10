@@ -1,3 +1,4 @@
+export type { ConnectionNotice, ConnectionNoticeKind, NotifyHandler } from '@solncebro/websocket-engine';
 export { ExchangeError } from './errors/ExchangeError';
 export { Exchange } from './exchanges/Exchange';
 export { parseBybitOrderbookRawFrame } from './normalizers/bybitNormalizer';

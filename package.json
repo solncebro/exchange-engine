@@ -1,6 +1,6 @@
 {
   "name": "@solncebro/exchange-engine",
-  "version": "0.29.0",
+  "version": "0.30.0",
   "description": "Universal TypeScript client library for Binance, Bybit and OKX with unified API, type safety, and WebSocket support",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -69,10 +69,10 @@
     "axios": "^1.7.7"
   },
   "peerDependencies": {
-    "@solncebro/websocket-engine": ">=0.6.1 <1.0.0"
+    "@solncebro/websocket-engine": ">=0.7.0 <1.0.0"
   },
   "devDependencies": {
-    "@solncebro/websocket-engine": ">=0.6.1 <1.0.0",
+    "@solncebro/websocket-engine": ">=0.7.0 <1.0.0",
     "@types/jest": "^30.0.0",
     "@types/node": "^22.0.0",
     "@types/ws": "^8.18.1",

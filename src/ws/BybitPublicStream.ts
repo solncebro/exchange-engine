@@ -1,5 +1,5 @@
 import { ReliableWebSocket, WebSocketStatus } from '@solncebro/websocket-engine';
-import type { RawData, WebSocketCloseContext } from '@solncebro/websocket-engine';
+import type { NotifyHandler, RawData, WebSocketCloseContext } from '@solncebro/websocket-engine';
 
 import type { BybitPublicTopicType, ExchangeLogger, KlineInterval, MarkPriceHandler, MarkPriceUpdate, OrderBookHandler, OrderBookUpdateType, PublicTradeHandler, RawOrderbookFrame, RawOrderbookHandler, TickerBySymbol, WebSocketConnectionInfo } from '../types/common';
 import type { KlineHandler, ResubscribeKlinesArgs } from '../types/exchange';
@@ -67,7 +67,7 @@ class BybitPublicStream {
   private readonly url: string;
   private readonly logger: ExchangeLogger;
   private readonly label: string;
-  private readonly onNotify?: (message: string) => void | Promise<void>;
+  private readonly onNotify?: NotifyHandler;
   private readonly tickerHandlerSet: Set<(tickers: TickerBySymbol) => void> = new Set();
   private readonly markPriceHandlerSet: Set<MarkPriceHandler> = new Set();
   /**

@@ -1,3 +1,4 @@
+import type { NotifyHandler } from '@solncebro/websocket-engine';
 import { ReliableWebSocket, WebSocketStatus } from '@solncebro/websocket-engine';
 
 import type { ExchangeLogger, Order, WebSocketConnectionInfo } from '../types/common';
@@ -14,7 +15,7 @@ abstract class BaseTradeStream<TMessage> {
   protected readonly logger: ExchangeLogger;
   protected readonly apiKey: string;
   protected readonly secret: string;
-  protected readonly onNotify?: (message: string) => void | Promise<void>;
+  protected readonly onNotify?: NotifyHandler;
   protected readonly pendingRequestByRequestId: Map<string, PendingRequest> = new Map();
 
   private connectPromise: Promise<void> | null = null;

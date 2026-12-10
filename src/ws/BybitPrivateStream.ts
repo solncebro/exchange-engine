@@ -1,5 +1,5 @@
 import { ReliableWebSocket, WebSocketStatus } from '@solncebro/websocket-engine';
-import type { WebSocketOpenContext } from '@solncebro/websocket-engine';
+import type { NotifyHandler, WebSocketOpenContext } from '@solncebro/websocket-engine';
 
 import type { ExchangeLogger, WebSocketConnectionInfo } from '../types/common';
 import { WebSocketConnectionTypeEnum } from '../types/common';
@@ -18,7 +18,7 @@ class BybitPrivateStream {
   private readonly url: string;
   private readonly apiKey: string;
   private readonly secret: string;
-  private readonly onNotify?: (message: string) => void | Promise<void>;
+  private readonly onNotify?: NotifyHandler;
   private readonly onMessageHandler: (event: Record<string, unknown>) => void;
   private readonly topicList: string[];
   private readonly onConnectionLost?: () => void;

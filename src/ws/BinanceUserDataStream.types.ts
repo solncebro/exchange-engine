@@ -1,3 +1,4 @@
+import type { NotifyHandler } from '@solncebro/websocket-engine';
 import type { ExchangeLogger } from '../types/common';
 
 export interface BinanceUserDataStreamArgs {
@@ -5,7 +6,7 @@ export interface BinanceUserDataStreamArgs {
   listenKey: string;
   baseWebSocketUrl: string;
   logger: ExchangeLogger;
-  onNotify?: (message: string) => void | Promise<void>;
+  onNotify?: NotifyHandler;
   onMessage: (event: Record<string, unknown>) => void;
   onConnectionLost?: () => void;
   onConnectionRestored?: () => void;

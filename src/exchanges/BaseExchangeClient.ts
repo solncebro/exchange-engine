@@ -1,3 +1,4 @@
+import type { NotifyHandler } from '@solncebro/websocket-engine';
 import type { AddIsolatedPositionMarginArgs } from '../types/exchange';
 import type { FetchOrderExecutionSummaryArgs, SetLeverageOptions } from '../types/exchange';
 import type { OrderExecutionSummary } from '../types/common';
@@ -66,7 +67,7 @@ abstract class BaseExchangeClient implements ExchangeClient {
   readonly tradeSymbols: TradeSymbolBySymbol = new Map();
 
   protected readonly logger: ExchangeLogger;
-  protected readonly onNotify?: (message: string) => void | Promise<void>;
+  protected readonly onNotify?: NotifyHandler;
 
   protected abstract readonly exchangeLabel: string;
   protected abstract readonly marketLabel: string;
@@ -79,10 +80,10 @@ abstract class BaseExchangeClient implements ExchangeClient {
   }
 
   protected static createNotifyHandler(
-    onNotify?: (message: string) => void | Promise<void>,
-  ): (message: string) => void | Promise<void> {
-    return (message: string) => {
-      return onNotify?.(message);
+    onNotify?: NotifyHandler,
+  ): NotifyHandler {
+    return (message, notice) => {
+      return onNotify?.(message, notice);
     };
   }
 

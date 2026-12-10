@@ -1,4 +1,4 @@
-import type { ReliableWebSocket } from '@solncebro/websocket-engine';
+import type { NotifyHandler, ReliableWebSocket } from '@solncebro/websocket-engine';
 
 import type { ExchangeLogger } from '../types/common';
 import type { OutboundCommandQueue } from './OutboundCommandQueue';
@@ -11,7 +11,7 @@ export interface BinanceFuturesPublicStreamArgs {
    *  depth routing reads. Defaults to `webSocketUrl` for callers that pass nothing. */
   orderbookWebSocketUrl?: string;
   logger: ExchangeLogger;
-  onNotify?: (message: string) => void | Promise<void>;
+  onNotify?: NotifyHandler;
   label: string;
   pauseBetweenConnectionsMs?: number;
   staleThresholdMs?: number;
@@ -39,6 +39,7 @@ export interface FuturesConnection {
   groupKey: string;
   recreateCount: number;
   lastRecreateTimestamp: number;
+  recreateStartedAt?: number;
   readyPromise: Promise<void>;
   resolveReady?: () => void;
   commandQueue: OutboundCommandQueue;

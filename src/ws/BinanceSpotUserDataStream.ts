@@ -1,3 +1,4 @@
+import type { NotifyHandler } from '@solncebro/websocket-engine';
 import { ReliableWebSocket, WebSocketStatus } from '@solncebro/websocket-engine';
 
 import type { ExchangeLogger, WebSocketConnectionInfo } from '../types/common';
@@ -20,7 +21,7 @@ class BinanceSpotUserDataStream {
   private readonly url: string;
   private readonly apiKey: string;
   private readonly secret: string;
-  private readonly onNotify?: (message: string) => void | Promise<void>;
+  private readonly onNotify?: NotifyHandler;
   private readonly onMessageHandler: (event: Record<string, unknown>) => void;
 
   constructor(args: BinanceSpotUserDataStreamArgs) {

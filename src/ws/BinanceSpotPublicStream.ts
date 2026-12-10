@@ -1,5 +1,5 @@
 import { ReliableWebSocket, WebSocketStatus } from '@solncebro/websocket-engine';
-import type { WebSocketOpenContext } from '@solncebro/websocket-engine';
+import type { NotifyHandler, WebSocketOpenContext } from '@solncebro/websocket-engine';
 
 import type { ExchangeLogger, KlineInterval, MarkPriceHandler, TickerBySymbol, WebSocketConnectionInfo } from '../types/common';
 import { WebSocketConnectionTypeEnum } from '../types/common';
@@ -15,7 +15,7 @@ class BinanceSpotPublicStream {
   private readonly webSocketUrl: string;
   private readonly logger: ExchangeLogger;
   private readonly label: string;
-  private readonly onNotify?: (message: string) => void | Promise<void>;
+  private readonly onNotify?: NotifyHandler;
   private readonly tickerHandlerSet: Set<(tickers: TickerBySymbol) => void> = new Set();
   private readonly klineHandlerByKey: Map<string, Set<KlineHandler>> = new Map();
   private subscriptionIdCounter = 1;
